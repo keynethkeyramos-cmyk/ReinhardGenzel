@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WanderLog · ultimate travel diary</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* === base & animations (unchanged, only additions at the end) === */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+      color: #eef5ff;
+      transition: background 1s ease;
+    }
+
+    .ocean-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.25;
+      pointer-events: none;
+      transition: opacity 1s;
+    }
+    .wave {
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: repeating-linear-gradient(transparent 0%, rgba(64, 224, 208, 0.2) 25%, transparent 50%);
+      animation: drift 22s infinite linear;
+      border-radius: 40%;
+    }
+    .wave:nth-child(2) {
+      animation: drift 18s reverse infinite;
+      background: repeating-linear-gradient(transparent 0%, rgba(175, 238, 238, 0.2) 20%, transparent 40%);
+      top: -10%;
+      left: -10%;
+    }
+    @keyframes drift {
+      0% { transform: rotate(0deg) scale(1.5); }
+      100% { transform: rotate(360deg) scale(1.5); }
+    }
+
+    .main-card {
+      position: relative;
+      z-index: 10;
+      max-width: 1200px;
+      width: 100%;
+      background: rgba(18, 30, 41, 0.7);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 48px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 40px 60px rgba(0, 0, 0, 0.6);
+      padding: 30px 35px;
+      animation: floatIn 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    @keyframes floatIn {
+      0% { opacity: 0; transform: translateY(60px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo i {
+      font-size: 2.7rem;
+      color: #7fe0d9;
+      filter: drop-shadow(0 0 8px #7fffd4);
+      animation: hoverPlane 3s infinite ease-in-out;
+    }
+    @keyframes hoverPlane {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+    .logo h1 {
+      font-weight: 700;
+      font-size: 2.1rem;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #f0f9ff, #b3eaf5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sound-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,240,0.25);
+      border-radius: 60px;
+      padding: 12px 24px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #d9f2ff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: 0.25s;
+    }
+    .sound-btn:hover {
+      background: rgba(80, 160, 170, 0.3);
+      border-color: #a0f0ff;
+      transform: scale(1.02);
+    }
+
+    .stats {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      background: rgba(0, 20, 30, 0.4);
+      border-radius: 100px;
+      padding: 15px 25px;
+      backdrop-filter: blur(5px);
+      border: 1px solid #2e4b5c;
+      justify-content: space-around;
+    }
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .stat-item i {
+      font-size: 1.6rem;
+      color: #ffd966;
+    }
+    .glow {
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0% { text-shadow: 0 0 2px cyan; }
+      50% { text-shadow: 0 0 12px lightblue, 0 0 20px turquoise; }
+    }
+
+    /* search + sort bar */
+    .search-sort {
+      display: flex;
+      gap: 15px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-box {
+      flex: 2;
+      min-width: 200px;
+      display: flex;
+      align-items: center;
+      background: rgba(0,0,0,0.3);
+      border-radius: 40px;
+      padding: 8px 20px;
+      border: 1px solid #4a9e9e;
+    }
+    .search-box i {
+      color: #7fffd4;
+      margin-right: 10px;
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      color: white;
+      width: 100%;
+      font-size: 1rem;
+      outline: none;
+    }
+    .search-box input::placeholder {
+      color: #a0c0d0;
+    }
+    .sort-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 40px;
+      padding: 8px 20px;
+      border: 1px solid #4a9e9e;
+    }
+    .sort-box select {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .sort-box select option {
+      background: #1a3a45;
+    }
+
+    .view-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .toggle-btn {
+      background: transparent;
+      border: 1px solid #4a9e9e;
+      color: white;
+      padding: 8px 20px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+    .toggle-btn.active {
+      background: #2f8f9f;
+      color: black;
+      border-color: white;
+    }
+    .toggle-btn:hover {
+      background: #2f8f9f;
+      transform: translateY(-2px);
+    }
+
+    .travel-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+      margin: 30px 0;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.05);
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+      border: 1px solid #4a9e9e;
+    }
+    .stat-card i {
+      font-size: 2rem;
+      color: #7fffd4;
+      margin-bottom: 10px;
+    }
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #7fffd4;
+      animation: countUp 2s ease-out;
+    }
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .progress-bar {
+      grid-column: 1 / -1;
+      height: 30px;
+      background: #1a3a45;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2f8f9f, #7fffd4);
+      color: black;
+      line-height: 30px;
+      padding-left: 10px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .map-container {
+      background: rgba(0,40,50,0.5);
+      border-radius: 30px;
+      padding: 20px;
+      margin: 30px 0;
+      border: 1px solid #4a9e9e;
+    }
+    .map-placeholder {
+      background: #1a3a45;
+      height: 250px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background-image: radial-gradient(circle at 20px 20px, #3d6b7a 2px, transparent 2px), 
+                      radial-gradient(circle at 80px 60px, #3d6b7a 2px, transparent 2px);
+      background-size: 50px 50px;
+      overflow: hidden;
+    }
+    .map-dots {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .map-dot {
+      position: absolute;
+      font-size: 1.8rem;
+      cursor: pointer;
+      filter: drop-shadow(0 0 10px #7fffd4);
+      animation: pulse 2s infinite;
+      transform: translate(-50%, -50%);
+      transition: all 0.3s;
+      z-index: 5;
+      pointer-events: auto;
+    }
+    .map-dot:hover {
+      transform: translate(-50%, -50%) scale(1.5);
+      z-index: 10;
+      filter: drop-shadow(0 0 20px gold);
+    }
+    /* tooltip simulation */
+    .map-dot[data-country]:hover::after {
+      content: attr(data-country);
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e3a4a;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      border: 1px solid #7fffd4;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .entry-grid, .timeline-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin: 20px 0 30px;
+    }
+    .timeline-view {
+      display: none;
+    }
+    .timeline-view.active {
+      display: block;
+      position: relative;
+    }
+    .timeline-view.active::before {
+      content: '';
+      position: absolute;
+      left: 30px;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, #4a9e9e, #7fffd4, transparent);
+      box-shadow: 0 0 15px cyan;
+    }
+    .timeline-entry {
+      background: rgba(255,255,255,0.03);
+      border-radius: 20px;
+      padding: 20px;
+      margin-left: 60px;
+      margin-bottom: 20px;
+      position: relative;
+      border: 1px solid #4a9e9e;
+    }
+    .timeline-entry::before {
+      content: '';
+      position: absolute;
+      left: -40px;
+      top: 20px;
+      width: 20px;
+      height: 20px;
+      background: #7fffd4;
+      border-radius: 50%;
+      box-shadow: 0 0 20px cyan;
+    }
+    .timeline-date {
+      position: absolute;
+      left: -100px;
+      top: 15px;
+      color: #aad8ff;
+      font-size: 0.9rem;
+    }
+
+    .entry-card {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 30px;
+      padding: 22px 18px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(127, 255, 212, 0.2);
+      box-shadow: 0 15px 25px -10px black;
+      transition: all 0.25s ease;
+      transform-origin: center;
+      animation: cardRise 0.6s backwards;
+      position: relative;
+      overflow: hidden;
+    }
+    .entry-card:hover {
+      transform: translateY(-12px) scale(1.02);
+      border-color: #a0e9ff;
+      box-shadow: 0 30px 30px -12px #005566, 0 0 20px #3fa2a2;
+    }
+    
+    .card-image-container {
+      width: 100%;
+      height: 180px;
+      margin: -22px -18px 15px -18px;
+      overflow: hidden;
+      position: relative;
+      border-top-left-radius: 30px;
+      border-top-right-radius: 30px;
+    }
+    .card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.3s;
+      cursor: pointer;
+    }
+    .card-image:hover {
+      transform: scale(1.1);
+    }
+    .card-image-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.7));
+      border-bottom-left-radius: 30px;
+      border-bottom-right-radius: 30px;
+    }
+    
+    /* action buttons on card */
+    .card-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 8px;
+      z-index: 30;
+    }
+    .card-btn {
+      width: 35px;
+      height: 35px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 2px solid white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      opacity: 0;
+      transition: all 0.3s;
+      box-shadow: 0 0 15px rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+    }
+    .entry-card:hover .card-btn {
+      opacity: 1;
+    }
+    .card-btn:hover {
+      transform: scale(1.2);
+    }
+    .delete-btn {
+      background: rgba(255, 70, 70, 0.9);
+    }
+    .delete-btn:hover {
+      background: rgba(255, 0, 0, 1);
+    }
+    .edit-btn {
+      background: rgba(70, 130, 200, 0.9);
+    }
+    .edit-btn:hover {
+      background: rgba(30, 100, 200, 1);
+    }
+
+    .card-icon {
+      font-size: 2.7rem;
+      margin-bottom: 15px;
+    }
+    .card-icon i {
+      background: linear-gradient(45deg, #fff7b0, #b0f2ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .weather-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin: 10px 0;
+      border: 1px solid #4a9e9e;
+    }
+    .location {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1rem;
+      color: #aad8ff;
+      margin-bottom: 14px;
+    }
+    .weather-particle {
+      position: absolute;
+      font-size: 1rem;
+      pointer-events: none;
+      animation: float 3s infinite ease-in-out;
+      opacity: 0.5;
+      z-index: 20;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(10deg); }
+    }
+
+    .photo-roll {
+      display: flex;
+      gap: 12px;
+      margin: 20px 0;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .photo-thumb {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #2f4f5f, #1c333b);
+      border: 2px solid #649a9a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      transition: all 0.3s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.3s;
+    }
+    .photo-thumb:hover {
+      transform: rotate(0deg) scale(1.1);
+      border-color: #f0e68c;
+      box-shadow: 0 0 20px lightblue;
+    }
+    .photo-thumb:hover img {
+      transform: scale(1.2);
+    }
+    .photo-thumb i {
+      color: #c0e0ff;
+      text-shadow: 0 0 6px white;
+    }
+    .upload-label {
+      background: #2f8f9f;
+      cursor: pointer;
+      border: 2px dashed #7fffd4;
+    }
+    
+    .photo-delete {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 20px;
+      height: 20px;
+      background: rgba(255,0,0,0.8);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.7rem;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 10;
+    }
+    .photo-thumb:hover .photo-delete {
+      opacity: 1;
+    }
+
+    .social-actions {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 25px 0;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      background: transparent;
+      border: 1px solid #4a9e9e;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .action-btn:hover {
+      background: #2f8f9f;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,255,255,0.3);
+    }
+
+    .add-section {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 25px;
+      flex-wrap: wrap;
+    }
+    .cool-btn {
+      background: rgba(0, 170, 200, 0.2);
+      border: 2px solid #5fd0d0;
+      padding: 14px 38px;
+      border-radius: 50px;
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #e2fbff;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(6px);
+      transition: 0.2s;
+      cursor: pointer;
+      box-shadow: 0 0 15px cyan;
+      animation: btnPulse 2.2s infinite;
+    }
+    @keyframes btnPulse {
+      0% { box-shadow: 0 0 10px #48d1cc; }
+      50% { box-shadow: 0 0 30px #7fffd4, 0 0 10px #b0e0e6; }
+      100% { box-shadow: 0 0 10px #48d1cc; }
+    }
+    .cool-btn:hover {
+      background: #2f8f9f;
+      border-color: white;
+      color: black;
+      transform: translateY(-3px);
+    }
+
+    /* modals */
+    .gallery-modal, .editor-modal, .confirm-modal, .storage-warning {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s;
+      backdrop-filter: blur(10px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-content, .editor-content, .confirm-content {
+      background: rgba(18, 30, 41, 0.95);
+      padding: 30px;
+      border-radius: 30px;
+      max-width: 1000px;
+      width: 95%;
+      border: 2px solid #4a9e9e;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .storage-warning .modal-content {
+      background: #2a1a1a;
+      border-color: #ffaa00;
+    }
+    
+    .modal-image-container {
+      width: 100%;
+      max-height: 60vh;
+      overflow: hidden;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      background: #1a3a45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-image {
+      max-width: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    
+    .close-btn {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      background: rgba(0,0,0,0.5);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+    .close-btn:hover {
+      background: rgba(255,70,70,0.8);
+      transform: scale(1.1);
+    }
+    
+    .editor-content input, .editor-content textarea, .editor-content select {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid #4a9e9e;
+      border-radius: 10px;
+      color: white;
+      font-family: inherit;
+    }
+    .editor-content select option {
+      background: #1a3a45;
+    }
+    
+    .image-preview {
+      width: 100%;
+      height: 250px;
+      border: 2px dashed #4a9e9e;
+      border-radius: 20px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: rgba(0,0,0,0.2);
+    }
+    .image-preview:hover {
+      border-color: #7fffd4;
+      background: rgba(127,255,212,0.1);
+    }
+    .image-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #1a3a45;
+    }
+    .image-preview i {
+      font-size: 3rem;
+      color: #7fffd4;
+      margin-bottom: 10px;
+    }
+    .image-preview p {
+      color: #aad8ff;
+    }
+    
+    .emoji-picker {
+      display: flex;
+      gap: 10px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+    .emoji-picker span {
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 10px;
+      transition: 0.2s;
+    }
+    .emoji-picker span:hover {
+      background: #4a9e9e;
+      transform: scale(1.2);
+    }
+    
+    .confirm-content {
+      text-align: center;
+      max-width: 400px;
+    }
+    .confirm-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .hidden {
+      display: none;
+    }
+    
+    .sound-wave {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 5px;
+    }
+    .sound-wave span {
+      width: 4px;
+      height: 12px;
+      background: #6dd5ed;
+      border-radius: 4px;
+      animation: wave 1s infinite ease;
+      opacity: 0.6;
+    }
+    .sound-wave span:nth-child(2) { animation-delay: 0.2s; height: 18px; }
+    .sound-wave span:nth-child(3) { animation-delay: 0.4s; height: 10px; }
+    @keyframes wave {
+      0%,100% { transform: scaleY(0.7); opacity: 0.3; }
+      50% { transform: scaleY(1.5); opacity: 1; background: #aaf0f0; }
+    }
+
+    .upload-btn {
+      background: #2f8f9f;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 30px;
+      cursor: pointer;
+      margin: 10px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .fullscreen-viewer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.98);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+    }
+    .fullscreen-image {
+      max-width: 95%;
+      max-height: 95%;
+      object-fit: contain;
+    }
+
+    /* new animations */
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    /* storage warning */
+    .storage-warning .modal-content {
+      background: #332211;
+      border-color: #ffaa33;
+    }
+  </style>
+</head>
+<body>
+  <div class="ocean-bg">
+    <div class="wave"></div>
+    <div class="wave"></div>
+  </div>
+
+  <div class="main-card">
+    <div class="top-bar">
+      <div class="logo">
+        <i class="fas fa-paper-plane"></i>
+        <h1>WANDERLOG</h1>
+      </div>
+      <div class="sound-btn" id="soundToggle" role="button" aria-label="Toggle ambient ocean sound">
+        <i class="fas fa-volume-off" id="soundIcon"></i>
+        <span>ambient waves</span>
+        <div class="sound-wave" id="soundWave">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-item"><i class="fas fa-globe-asia"></i> <span class="glow" id="countryCount">0 countries</span></div>
+      <div class="stat-item"><i class="fas fa-camera-retro"></i> <span class="glow" id="photoCount">0 photos</span></div>
+      <div class="stat-item"><i class="fas fa-feather-alt"></i> <span class="glow" id="logCount">0 logs</span></div>
+      <div class="stat-item"><i class="fas fa-compass"></i> <span id="liveDate" class="glow"></span></div>
+    </div>
+
+    <!-- Travel Stats Dashboard -->
+    <div class="travel-stats">
+      <div class="stat-card">
+        <i class="fas fa-route"></i>
+        <div class="stat-number" id="totalDistance">0</div>
+        <div>kilometers traveled</div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-passport"></i>
+        <div class="stat-number" id="visitedCountries">0</div>
+        <div>countries visited</div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-crown"></i>
+        <div class="stat-number" id="travelRank">Explorer</div>
+        <div>current rank</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="goalProgress" style="width: 0%">0% of 50 countries</div>
+      </div>
+    </div>
+
+    <!-- Interactive Map -->
+    <div class="map-container">
+      <div class="map-placeholder" id="worldMap">
+        <div class="map-dots" id="mapDots">
+          <!-- Dots added dynamically -->
+        </div>
+        <div style="margin-top: 10px; color: #aad8ff;">✈️ hover over pins</div>
+      </div>
+    </div>
+
+    <!-- Search & Sort -->
+    <div class="search-sort">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search memories..." aria-label="Search entries">
+      </div>
+      <div class="sort-box">
+        <i class="fas fa-sort"></i>
+        <select id="sortSelect" aria-label="Sort entries">
+          <option value="newest">newest first</option>
+          <option value="oldest">oldest first</option>
+          <option value="mostLiked">most liked</option>
+          <option value="leastLiked">least liked</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- View Toggle -->
+    <div class="view-toggle">
+      <button class="toggle-btn active" onclick="setView('grid')" aria-pressed="true"><i class="fas fa-th"></i> Grid</button>
+      <button class="toggle-btn" onclick="setView('timeline')" aria-pressed="false"><i class="fas fa-clock"></i> Timeline</button>
+    </div>
+
+    <!-- Entry Grid -->
+    <div class="entry-grid" id="entryGrid"></div>
+
+    <!-- Timeline View -->
+    <div class="timeline-view" id="timelineView"></div>
+
+    <!-- Photo Roll with Upload -->
+    <div class="photo-roll" id="photoRoll">
+      <!-- filled by JS -->
+    </div>
+
+    <!-- Social Actions -->
+    <div class="social-actions">
+      <button class="action-btn" onclick="shareWanderlog()" aria-label="Share your journey"><i class="fas fa-share-alt"></i> Share Journey</button>
+      <button class="action-btn" onclick="likeAllEntries()" aria-label="Like all entries"><i class="fas fa-heart"></i> Like All</button>
+      <button class="action-btn" onclick="exportStory()" aria-label="Export travel log"><i class="fas fa-download"></i> Export Log</button>
+      <button class="action-btn" onclick="resetToSamples()" aria-label="Restore sample memories"><i class="fas fa-history"></i> Samples</button>
+      <button class="action-btn" onclick="clearAllData()" aria-label="Clear all data"><i class="fas fa-trash"></i> Clear All</button>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="add-section">
+      <div class="cool-btn" id="newLogBtn" onclick="openEditor()" role="button" tabindex="0">
+        <i class="fas fa-plus-circle"></i> drop a pin ✈︎
+      </div>
+      <div class="cool-btn" id="surpriseBtn" onclick="surpriseMe()" role="button" tabindex="0">
+        <i class="fas fa-dice-d20"></i> random memory
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for photo upload -->
+  <input type="file" id="photoUpload" accept="image/*" style="display: none;" onchange="uploadPhoto(this)">
+
+  <script>
+    (function() {
+      // -------------------- GLOBALS --------------------
+      let audioCtx = null;
+      let isAmbientPlaying = false;
+      let oceanSource = null;
+      let oceanGain = null;
+      let oceanFilter = null;
+      let lfo = null;
+
+      let entries = [];
+      let uploadedPhotos = [];
+      let currentView = 'grid';
+      let currentEditId = null; // for editing
+
+      // Country coordinates for map (extended)
+      const countryCoordinates = {
+        'Switzerland': { top: '30%', left: '45%', emoji: '🇨🇭' },
+        'Thailand': { top: '60%', left: '75%', emoji: '🇹🇭' },
+        'Japan': { top: '35%', left: '85%', emoji: '🇯🇵' },
+        'Norway': { top: '25%', left: '55%', emoji: '🇳🇴' },
+        'Iceland': { top: '20%', left: '50%', emoji: '🇮🇸' },
+        'Egypt': { top: '55%', left: '50%', emoji: '🇪🇬' },
+        'France': { top: '40%', left: '48%', emoji: '🇫🇷' },
+        'Italy': { top: '42%', left: '52%', emoji: '🇮🇹' },
+        'Spain': { top: '38%', left: '45%', emoji: '🇪🇸' },
+        'Greece': { top: '40%', left: '58%', emoji: '🇬🇷' },
+        'USA': { top: '35%', left: '25%', emoji: '🇺🇸' },
+        'Australia': { top: '75%', left: '80%', emoji: '🇦🇺' },
+        'Germany': { top: '32%', left: '48%', emoji: '🇩🇪' },
+        'UK': { top: '28%', left: '46%', emoji: '🇬🇧' },
+        'Canada': { top: '25%', left: '20%', emoji: '🇨🇦' },
+        'Brazil': { top: '65%', left: '35%', emoji: '🇧🇷' },
+        'India': { top: '50%', left: '70%', emoji: '🇮🇳' },
+        'China': { top: '40%', left: '80%', emoji: '🇨🇳' },
+        'South Africa': { top: '70%', left: '55%', emoji: '🇿🇦' }
+      };
+
+      // -------------------- INIT --------------------
+      document.addEventListener('DOMContentLoaded', function() {
+        loadEntries();
+        loadPhotos();
+        updateDate();
+        initAmbientSound(); // prepare audio context but don't start
+        updateMap();
+        updateTimeBasedBackground();
+        setInterval(updateDate, 60000);
+        setInterval(checkStorageQuota, 10000); // check storage every 10s
+        // search and sort listeners
+        document.getElementById('searchInput').addEventListener('input', debounce(renderEntries, 300));
+        document.getElementById('sortSelect').addEventListener('change', renderEntries);
+      });
+
+      // -------------------- DATA PERSISTENCE --------------------
+      function loadEntries() {
+        const saved = localStorage.getItem('travelEntries');
+        if(saved) {
+          entries = JSON.parse(saved);
+        } else {
+          entries = getSampleEntries();
+        }
+        renderEntries();
+        updateStats();
+      }
+
+      function getSampleEntries() {
+        return [
+          { id: 1, icon: 'fa-mountain', title: 'Alpine escape', location: 'Swiss Alps', country: 'Switzerland', story: 'Woke up to the sound of cowbells and crispy snow. Hiked to a hidden lake with ice crystals floating.', likes: 43, comments: 12, date: '2024-01-15', weather: 'snowy', emoji: '❄️', image: null },
+          { id: 2, icon: 'fa-umbrella-beach', title: 'Island hoping', location: 'Phi Phi, Thailand', country: 'Thailand', story: 'Longtail boats, bioluminescent plankton—swam under stars and felt like glowing paint.', likes: 78, comments: 23, date: '2024-02-10', weather: 'sunny', emoji: '☀️', image: null },
+          { id: 3, icon: 'fa-city', title: 'neon nights', location: 'Tokyo, Japan', country: 'Japan', story: 'Rain soaked alleyways, ramen steam, and arcade sounds. Found a jazz bar with only 5 seats.', likes: 102, comments: 31, date: '2024-03-05', weather: 'rainy', emoji: '☔', image: null },
+          { id: 4, icon: 'fa-water', title: 'fiord sunset', location: 'Geiranger, Norway', country: 'Norway', story: 'Midnight sun painted the cliffs in gold. A pod of dolphins followed our wooden boat.', likes: 64, comments: 8, date: '2024-04-20', weather: 'cloudy', emoji: '⛅', image: null }
+        ];
+      }
+
+      function saveEntries() {
+        localStorage.setItem('travelEntries', JSON.stringify(entries));
+        updateStats();
+        updateMap();
+        renderEntries(); // reflect changes
+      }
+
+      function loadPhotos() {
+        const saved = localStorage.getItem('travelPhotos');
+        if(saved) {
+          uploadedPhotos = JSON.parse(saved);
+        }
+        renderPhotoRoll();
+      }
+
+      function savePhotos() {
+        localStorage.setItem('travelPhotos', JSON.stringify(uploadedPhotos));
+        document.getElementById('photoCount').innerHTML = `${uploadedPhotos.length} photos`;
+      }
+
+      // -------------------- STORAGE WARNING --------------------
+      function checkStorageQuota() {
+        const total = JSON.stringify({ entries, photos: uploadedPhotos }).length;
+        const limit = 5 * 1024 * 1024; // approx 5MB warning
+        if(total > limit) {
+          showStorageWarning();
+        }
+      }
+
+      function showStorageWarning() {
+        if(document.querySelector('.storage-warning')) return;
+        const modal = document.createElement('div');
+        modal.className = 'storage-warning';
+        modal.innerHTML = `
+          <div class="modal-content">
+            <span class="close-btn" onclick="this.parentElement.parentElement.remove()">&times;</span>
+            <i class="fas fa-exclamation-triangle" style="font-size:3rem;color:#ffaa00;"></i>
+            <h3>Storage nearly full</h3>
+            <p>Your photos are using a lot of space. Consider exporting and clearing old ones.</p>
+            <button class="action-btn" onclick="this.parentElement.parentElement.remove()">Got it</button>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+
+      // -------------------- AMBIENT SOUND (web audio ocean) --------------------
+      function initAmbientSound() {
+        // create context on first user interaction, but we prepare functions
+      }
+
+      async function startOceanSound() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        if (oceanSource) return; // already playing
+
+        // create gain
+        oceanGain = audioCtx.createGain();
+        oceanGain.gain.value = 0.1;
+        oceanGain.connect(audioCtx.destination);
+
+        // create filter
+        oceanFilter = audioCtx.createBiquadFilter();
+        oceanFilter.type = 'lowpass';
+        oceanFilter.frequency.value = 600;
+        oceanFilter.Q.value = 1;
+        oceanFilter.connect(oceanGain);
+
+        // create noise buffer (brown-ish noise)
+        const bufferSize = 2 * audioCtx.sampleRate; // 2 seconds
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          // brown noise: integrate white noise
+          const white = Math.random() * 2 - 1;
+          last = (last + 0.02 * white) / 1.02;
+          output[i] = last * 0.5;
+        }
+
+        oceanSource = audioCtx.createBufferSource();
+        oceanSource.buffer = noiseBuffer;
+        oceanSource.loop = true;
+        oceanSource.connect(oceanFilter);
+
+        // LFO to modulate filter frequency (wave movement)
+        lfo = audioCtx.createOscillator();
+        lfo.frequency.value = 0.1; // slow
+        const lfoGain = audioCtx.createGain();
+        lfoGain.gain.value = 200;
+        lfo.connect(lfoGain);
+        lfoGain.connect(oceanFilter.frequency);
+
+        oceanSource.start();
+        lfo.start();
+
+        isAmbientPlaying = true;
+        document.getElementById('soundIcon').className = 'fas fa-volume-up';
+        document.querySelectorAll('.sound-wave span').forEach(b => b.style.animationPlayState = 'running');
+      }
+
+      function stopOceanSound() {
+        if (oceanSource) {
+          oceanSource.stop();
+          oceanSource.disconnect();
+          oceanSource = null;
+        }
+        if (lfo) {
+          lfo.stop();
+          lfo.disconnect();
+          lfo = null;
+        }
+        if (oceanFilter) oceanFilter.disconnect();
+        if (oceanGain) oceanGain.disconnect();
+        isAmbientPlaying = false;
+        document.getElementById('soundIcon').className = 'fas fa-volume-off';
+        document.querySelectorAll('.sound-wave span').forEach(b => b.style.animationPlayState = 'paused');
+      }
+
+      // sound toggle
+      document.getElementById('soundToggle').addEventListener('click', function(e) {
+        e.preventDefault();
+        if (!isAmbientPlaying) {
+          startOceanSound().catch(console.warn);
+        } else {
+          stopOceanSound();
+        }
+        playClickSound(); // short click feedback
+      });
+
+      // click sound (short blip)
+      function playClickSound() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 620;
+        gain.gain.value = 0.05;
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.08);
+      }
+
+      // -------------------- UI RENDERING --------------------
+      function renderEntries() {
+        const filtered = filterEntries(entries);
+        const sorted = sortEntries(filtered);
+        if (currentView === 'grid') {
+          renderGrid(sorted);
+          document.getElementById('timelineView').classList.remove('active');
+        } else {
+          renderTimeline(sorted);
+          document.getElementById('timelineView').classList.add('active');
+        }
+      }
+
+      function filterEntries(list) {
+        const term = document.getElementById('searchInput').value.toLowerCase().trim();
+        if (!term) return list;
+        return list.filter(e => 
+          e.title.toLowerCase().includes(term) ||
+          e.location.toLowerCase().includes(term) ||
+          e.country.toLowerCase().includes(term) ||
+          e.story.toLowerCase().includes(term)
+        );
+      }
+
+      function sortEntries(list) {
+        const sortBy = document.getElementById('sortSelect').value;
+        const copy = [...list];
+        switch(sortBy) {
+          case 'newest': return copy.sort((a,b) => new Date(b.date) - new Date(a.date));
+          case 'oldest': return copy.sort((a,b) => new Date(a.date) - new Date(b.date));
+          case 'mostLiked': return copy.sort((a,b) => b.likes - a.likes);
+          case 'leastLiked': return copy.sort((a,b) => a.likes - b.likes);
+          default: return copy;
+        }
+      }
+
+      function renderGrid(entriesArray) {
+        const grid = document.getElementById('entryGrid');
+        grid.innerHTML = '';
+        entriesArray.forEach((entry, index) => {
+          const card = createEntryCard(entry, index);
+          grid.appendChild(card);
+          if(entry.weather) addWeatherEffect(card, entry.weather);
+        });
+      }
+
+      function renderTimeline(entriesArray) {
+        const timeline = document.getElementById('timelineView');
+        timeline.innerHTML = '';
+        entriesArray.forEach(entry => {
+          const date = new Date(entry.date);
+          const formatted = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          
+          const entryDiv = document.createElement('div');
+          entryDiv.className = 'timeline-entry';
+          
+          let imageHtml = '';
+          if(entry.image) {
+            imageHtml = `
+              <div style="margin-bottom: 15px; cursor: pointer;" onclick="openFullscreen('${entry.image}')">
+                <img src="${entry.image}" alt="${entry.title}" style="width: 100%; max-height: 200px; object-fit: cover; border-radius: 15px; border: 2px solid #4a9e9e;">
+              </div>
+            `;
+          }
+          
+          entryDiv.innerHTML = `
+            <div class="timeline-date">${formatted}</div>
+            ${imageHtml}
+            <div class="card-icon"><i class="fas ${entry.icon}"></i></div>
+            <h3>${escapeHTML(entry.title)}</h3>
+            <div class="location"><i class="fas fa-map-pin"></i> ${escapeHTML(entry.location)}</div>
+            <div class="weather-badge">${entry.emoji || '✨'} ${entry.weather || 'unknown'}</div>
+            <p>${escapeHTML(entry.story)}</p>
+            <div class="card-footer">
+              <span><i class="far fa-heart" onclick="likeEntry(${entry.id}, event)"></i> ${entry.likes}</span>
+              <span><i class="far fa-comment"></i> ${entry.comments}</span>
+              <span><i class="far fa-flag"></i> ${entry.country}</span>
+            </div>
+            <div class="card-actions">
+              <span class="card-btn edit-btn" onclick="editEntry(${entry.id}, event)" aria-label="Edit"><i class="fas fa-pencil-alt"></i></span>
+              <span class="card-btn delete-btn" onclick="confirmDelete(${entry.id}, event)" aria-label="Delete"><i class="fas fa-trash"></i></span>
+            </div>
+          `;
+          timeline.appendChild(entryDiv);
+        });
+      }
+
+      function createEntryCard(entry, index) {
+        const card = document.createElement('div');
+        card.className = 'entry-card';
+        card.setAttribute('data-id', entry.id);
+        
+        let imageHtml = '';
+        if(entry.image) {
+          imageHtml = `
+            <div class="card-image-container" onclick="openFullscreen('${entry.image}')">
+              <img src="${entry.image}" alt="${entry.title}" class="card-image">
+              <div class="card-image-overlay"></div>
+            </div>
+          `;
+        }
+        
+        card.innerHTML = `
+          ${imageHtml}
+          <div class="card-actions">
+            <span class="card-btn edit-btn" onclick="editEntry(${entry.id}, event)" aria-label="Edit"><i class="fas fa-pencil-alt"></i></span>
+            <span class="card-btn delete-btn" onclick="confirmDelete(${entry.id}, event)" aria-label="Delete"><i class="fas fa-trash"></i></span>
+          </div>
+          <div class="card-icon"><i class="fas ${entry.icon}"></i></div>
+          <h3>${escapeHTML(entry.title)}</h3>
+          <div class="location"><i class="fas fa-map-pin"></i> ${escapeHTML(entry.location)}</div>
+          <div class="weather-badge">${entry.emoji || '✨'} ${entry.weather || 'unknown'}</div>
+          <p>${escapeHTML(entry.story.substring(0, 100))}${entry.story.length > 100 ? '…' : ''}</p>
+          <div class="card-footer">
+            <span><i class="far fa-heart" onclick="likeEntry(${entry.id}, event)"></i> ${entry.likes}</span>
+            <span><i class="far fa-comment"></i> ${entry.comments}</span>
+          </div>
+        `;
+        
+        card.addEventListener('click', (e) => {
+          if(!e.target.closest('.card-btn') && !e.target.closest('.card-image-container')) {
+            openEntryModal(entry);
+          }
+        });
+        
+        return card;
+      }
+
+      // simple escape for innerHTML safety
+      function escapeHTML(str) {
+        return String(str).replace(/[&<>"]/g, function(m) {
+          if (m === '&') return '&amp;';
+          if (m === '<') return '&lt;';
+          if (m === '>') return '&gt;';
+          if (m === '"') return '&quot;';
+          return m;
+        });
+      }
+
+      function addWeatherEffect(card, weather) {
+        const effects = {
+          snowy: { emoji: '❄️', count: 8 },
+          sunny: { emoji: '☀️', count: 5 },
+          rainy: { emoji: '☔', count: 6 },
+          cloudy: { emoji: '☁️', count: 4 },
+          aurora: { emoji: '🌌', count: 3 }
+        };
+        const effect = effects[weather] || { emoji: '✨', count: 3 };
+        for(let i = 0; i < effect.count; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'weather-particle';
+          particle.innerHTML = effect.emoji;
+          particle.style.left = Math.random() * 100 + '%';
+          particle.style.top = Math.random() * 100 + '%';
+          particle.style.animationDelay = Math.random() * 3 + 's';
+          particle.style.animationDuration = (2 + Math.random() * 3) + 's';
+          card.appendChild(particle);
+        }
+      }
+
+      // -------------------- MAP --------------------
+      function updateMap() {
+        const mapDots = document.getElementById('mapDots');
+        mapDots.innerHTML = '';
+        const visitedCountries = [...new Set(entries.map(e => e.country))];
+        
+        visitedCountries.forEach(country => {
+          let coord = countryCoordinates[country];
+          if (!coord) {
+            // assign random position if not known
+            coord = { top: Math.random() * 70 + 15 + '%', left: Math.random() * 70 + 15 + '%', emoji: '📍' };
+          }
+          const dot = document.createElement('span');
+          dot.className = 'map-dot';
+          dot.style.top = coord.top;
+          dot.style.left = coord.left;
+          dot.setAttribute('data-country', country);
+          dot.innerHTML = coord.emoji;
+          dot.onclick = () => showCountryInfo(country);
+          mapDots.appendChild(dot);
+        });
+      }
+
+      window.showCountryInfo = function(country) {
+        const countryEntries = entries.filter(e => e.country === country);
+        showNotification(`📍 ${country} — ${countryEntries.length} memory${countryEntries.length!==1?'s':''}`);
+      };
+
+      // -------------------- EDITOR --------------------
+      window.openEditor = function(entryToEdit = null) {
+        playClickSound();
+        currentEditId = entryToEdit ? entryToEdit.id : null;
+        const modal = document.createElement('div');
+        modal.className = 'editor-modal';
+        modal.innerHTML = `
+          <div class="editor-content">
+            <h2 style="margin-bottom: 20px;">${entryToEdit ? '✏️ Edit' : '📝 New'} Travel Entry</h2>
+            
+            <div class="image-preview" id="imagePreview" onclick="document.getElementById('entryImageUpload').click()">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <p>Click to upload image (optional)</p>
+            </div>
+            <input type="file" id="entryImageUpload" accept="image/*" style="display: none;" onchange="previewImage(this)">
+            
+            <input type="text" placeholder="Title" id="entryTitle" value="${entryToEdit ? escapeHTML(entryToEdit.title) : 'New adventure'}">
+            <input type="text" placeholder="Location" id="entryLocation" value="${entryToEdit ? escapeHTML(entryToEdit.location) : 'Paris, France'}">
+            <input type="text" placeholder="Country" id="entryCountry" value="${entryToEdit ? escapeHTML(entryToEdit.country) : 'France'}">
+            <select id="entryWeather">
+              <option value="sunny" ${entryToEdit && entryToEdit.weather==='sunny'?'selected':''}>☀️ Sunny</option>
+              <option value="cloudy" ${entryToEdit && entryToEdit.weather==='cloudy'?'selected':''}>☁️ Cloudy</option>
+              <option value="rainy" ${entryToEdit && entryToEdit.weather==='rainy'?'selected':''}>🌧️ Rainy</option>
+              <option value="snowy" ${entryToEdit && entryToEdit.weather==='snowy'?'selected':''}>❄️ Snowy</option>
+              <option value="aurora" ${entryToEdit && entryToEdit.weather==='aurora'?'selected':''}>🌌 Aurora</option>
+            </select>
+            <textarea placeholder="Your story..." rows="5" id="entryStory">${entryToEdit ? escapeHTML(entryToEdit.story) : 'Amazing experiences here!'}</textarea>
+            <div class="emoji-picker">
+              <span onclick="insertEmoji('😊')">😊</span>
+              <span onclick="insertEmoji('🏔️')">🏔️</span>
+              <span onclick="insertEmoji('🌊')">🌊</span>
+              <span onclick="insertEmoji('🍜')">🍜</span>
+              <span onclick="insertEmoji('🏛️')">🏛️</span>
+              <span onclick="insertEmoji('🌅')">🌅</span>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+              <button onclick="saveNewEntry()" class="cool-btn" style="padding: 10px 20px;">${entryToEdit ? 'Update' : 'Save'} Memory</button>
+              <button onclick="this.parentElement.parentElement.parentElement.remove()" class="cool-btn" style="padding: 10px 20px; background: transparent;">Cancel</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        
+        // if editing and image exists, show preview
+        if (entryToEdit && entryToEdit.image) {
+          const preview = document.getElementById('imagePreview');
+          preview.innerHTML = `<img src="${entryToEdit.image}" style="width: 100%; height: 100%; object-fit: contain;">`;
+          window.currentImageData = entryToEdit.image; // store for later
+        } else {
+          window.currentImageData = null;
+        }
+      };
+
+      window.previewImage = function(input) {
+        if(input.files && input.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = `<img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: contain;">`;
+            window.currentImageData = e.target.result;
+          };
+          reader.readAsDataURL(input.files[0]);
+        }
+      };
+
+      window.insertEmoji = function(emoji) {
+        const story = document.getElementById('entryStory');
+        if(story) story.value += emoji;
+      };
+
+      window.saveNewEntry = function() {
+        const title = document.getElementById('entryTitle').value.trim();
+        const location = document.getElementById('entryLocation').value.trim();
+        const country = document.getElementById('entryCountry').value.trim();
+        const weather = document.getElementById('entryWeather').value;
+        const story = document.getElementById('entryStory').value.trim();
+        const image = window.currentImageData;
+        
+        if (!title || !location || !country || !story) {
+          showNotification('⚠️ Please fill all fields');
+          return;
+        }
+        
+        const weatherEmoji = { sunny:'☀️', cloudy:'☁️', rainy:'🌧️', snowy:'❄️', aurora:'🌌' };
+        const icons = ['fa-mountain', 'fa-umbrella-beach', 'fa-city', 'fa-water', 'fa-tree', 'fa-camera'];
+        const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+        
+        if (currentEditId) {
+          // update existing
+          const index = entries.findIndex(e => e.id === currentEditId);
+          if (index !== -1) {
+            entries[index] = {
+              ...entries[index],
+              title, location, country, weather, story,
+              emoji: weatherEmoji[weather],
+              image: image || entries[index].image,
+              icon: entries[index].icon // keep original icon
+            };
+          }
+        } else {
+          // new entry
+          const newEntry = {
+            id: Date.now(),
+            icon: randomIcon,
+            title, location, country, story,
+            likes: 0, comments: 0,
+            date: new Date().toISOString().split('T')[0],
+            weather, emoji: weatherEmoji[weather],
+            image: image || null
+          };
+          entries.unshift(newEntry);
+        }
+        
+        saveEntries();
+        document.querySelector('.editor-modal').remove();
+        window.currentImageData = null;
+        showNotification(currentEditId ? '✏️ Memory updated' : '✨ New memory saved');
+      };
+
+      window.editEntry = function(id, event) {
+        if(event) event.stopPropagation();
+        const entry = entries.find(e => e.id === id);
+        if(entry) openEditor(entry);
+      };
+
+      // -------------------- DELETE & CONFIRM --------------------
+      window.confirmDelete = function(id, event) {
+        event.stopPropagation();
+        const modal = document.createElement('div');
+        modal.className = 'confirm-modal';
+        modal.innerHTML = `
+          <div class="confirm-content">
+            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #ff6b6b; margin-bottom: 20px;"></i>
+            <h2>Delete Memory?</h2>
+            <p>This cannot be undone.</p>
+            <div class="confirm-buttons">
+              <button class="action-btn" onclick="deleteEntry(${id})" style="background: #ff6b6b;">Yes, Delete</button>
+              <button class="action-btn" onclick="this.parentElement.parentElement.parentElement.remove()">Cancel</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      };
+
+      window.deleteEntry = function(id) {
+        entries = entries.filter(e => e.id !== id);
+        saveEntries();
+        renderEntries();
+        document.querySelector('.confirm-modal').remove();
+        playClickSound();
+        showNotification('🗑️ Memory deleted');
+      };
+
+      // -------------------- LIKE --------------------
+      window.likeEntry = function(id, event) {
+        if(event) event.stopPropagation();
+        const entry = entries.find(e => e.id === id);
+        if(entry) {
+          entry.likes++;
+          saveEntries();
+          // optimistic update: just re-render (could be smarter)
+          renderEntries();
+          playClickSound();
+        }
+      };
+
+      window.likeAllEntries = function() {
+        entries.forEach(entry => entry.likes += 5);
+        saveEntries();
+        renderEntries();
+        playClickSound();
+        showNotification('❤️ All entries liked!');
+      };
+
+      // -------------------- PHOTOS --------------------
+      window.uploadPhoto = function(input) {
+        if(input.files && input.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const photo = {
+              id: Date.now(),
+              data: e.target.result,
+              name: input.files[0].name,
+              type: input.files[0].type
+            };
+            uploadedPhotos.push(photo);
+            savePhotos();
+            renderPhotoRoll();
+            playClickSound();
+            showNotification('📸 Photo uploaded!');
+          };
+          reader.readAsDataURL(input.files[0]);
+        }
+      };
+
+      function renderPhotoRoll() {
+        const roll = document.getElementById('photoRoll');
+        roll.innerHTML = '';
+        
+        // upload button
+        const uploadDiv = document.createElement('div');
+        uploadDiv.className = 'photo-thumb upload-label';
+        uploadDiv.innerHTML = '<i class="fas fa-plus"></i>';
+        uploadDiv.addEventListener('click', () => document.getElementById('photoUpload').click());
+        roll.appendChild(uploadDiv);
+        
+        uploadedPhotos.forEach((photo, index) => {
+          const thumb = document.createElement('div');
+          thumb.className = 'photo-thumb';
+          thumb.innerHTML = `
+            <img src="${photo.data}" alt="Uploaded photo ${index+1}">
+            <span class="photo-delete" onclick="deletePhoto(${index}, event)"><i class="fas fa-times"></i></span>
+          `;
+          thumb.addEventListener('click', (e) => {
+            if(!e.target.closest('.photo-delete')) openPhotoGallery(index);
+          });
+          roll.appendChild(thumb);
+        });
+        
+        // placeholders if empty
+        if(uploadedPhotos.length === 0) {
+          for(let i = 0; i < 3; i++) {
+            const thumb = document.createElement('div');
+            thumb.className = 'photo-thumb';
+            thumb.innerHTML = '<i class="fas fa-camera"></i>';
+            thumb.addEventListener('click', () => showNotification('Upload your own photos!'));
+            roll.appendChild(thumb);
+          }
+        }
+        
+        document.getElementById('photoCount').innerHTML = `${uploadedPhotos.length} photos`;
+      }
+
+      window.openPhotoGallery = function(index) {
+        playClickSound();
+        const photo = uploadedPhotos[index];
+        const modal = document.createElement('div');
+        modal.className = 'gallery-modal';
+        modal.innerHTML = `
+          <div class="modal-content">
+            <span class="close-btn" onclick="this.parentElement.parentElement.remove()">&times;</span>
+            <div class="modal-image-container">
+              <img src="${photo.data}" alt="Travel photo" class="modal-image" onclick="openFullscreen('${photo.data}')">
+            </div>
+            <div style="margin-top: 15px; text-align: center;">
+              <h3>📸 ${photo.name || 'Memory'}</h3>
+              <div class="social-actions" style="margin-top: 10px;">
+                <button class="action-btn" onclick="downloadPhoto(${index})"><i class="fas fa-download"></i> Save</button>
+                <button class="action-btn" onclick="deletePhoto(${index})"><i class="fas fa-trash"></i> Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      };
+
+      window.deletePhoto = function(index, event) {
+        if(event) event.stopPropagation();
+        if(confirm('Delete this photo?')) {
+          uploadedPhotos.splice(index, 1);
+          savePhotos();
+          renderPhotoRoll();
+          if(document.querySelector('.gallery-modal')) document.querySelector('.gallery-modal').remove();
+          playClickSound();
+          showNotification('📸 Photo deleted');
+        }
+      };
+
+      window.downloadPhoto = function(index) {
+        const photo = uploadedPhotos[index];
+        const link = document.createElement('a');
+        link.href = photo.data;
+        link.download = photo.name || `photo-${index}.jpg`;
+        link.click();
+        showNotification('📥 Download started');
+      };
+
+      // -------------------- MISC ACTIONS --------------------
+      window.surpriseMe = function() {
+        playClickSound();
+        if(entries.length === 0) {
+          showNotification('✨ No memories yet — add some!');
+          return;
+        }
+        const random = entries[Math.floor(Math.random() * entries.length)];
+        showNotification(`🌟 Remember: ${random.title} in ${random.country}`);
+      };
+
+      window.shareWanderlog = function() {
+        const countries = new Set(entries.map(e => e.country)).size;
+        const text = `My WanderLog journey: ${entries.length} memories across ${countries} countries! ✈️`;
+        if(navigator.share) {
+          navigator.share({ title: 'WanderLog Travel Diary', text, url: window.location.href });
+        } else {
+          showNotification('🌍 Share your journey!');
+        }
+      };
+
+      window.exportStory = function() {
+        const data = { entries, photos: uploadedPhotos.map(p => ({ name: p.name, data: p.data })) };
+        const json = JSON.stringify(data, null, 2);
+        const blob = new Blob([json], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wanderlog-${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showNotification('📥 Travel log exported!');
+      };
+
+      window.resetToSamples = function() {
+        if(confirm('Replace current entries with sample adventures?')) {
+          entries = getSampleEntries();
+          saveEntries();
+          renderEntries();
+          showNotification('✨ Sample memories restored');
+        }
+      };
+
+      window.clearAllData = function() {
+        if(confirm('Are you sure? This will delete ALL memories and photos!')) {
+          entries = [];
+          uploadedPhotos = [];
+          localStorage.removeItem('travelEntries');
+          localStorage.removeItem('travelPhotos');
+          renderEntries();
+          renderPhotoRoll();
+          updateStats();
+          updateMap();
+          showNotification('✨ All data cleared');
+        }
+      };
+
+      // -------------------- UTILITIES --------------------
+      function updateStats() {
+        const countries = new Set(entries.map(e => e.country)).size;
+        const totalLikes = entries.reduce((sum, e) => sum + e.likes, 0);
+        const totalDistance = countries * 1500 + 2000;
+        
+        document.getElementById('countryCount').innerHTML = `${countries} countries`;
+        document.getElementById('logCount').innerHTML = `${entries.length} logs`;
+        document.getElementById('totalDistance').innerHTML = totalDistance.toLocaleString();
+        document.getElementById('visitedCountries').innerHTML = countries;
+        
+        const percent = Math.min(100, Math.round((countries / 50) * 100));
+        document.getElementById('goalProgress').style.width = percent + '%';
+        document.getElementById('goalProgress').innerHTML = percent + '% of 50 countries';
+        
+        let rank = 'Explorer';
+        if(countries > 30) rank = 'Globetrotter';
+        if(countries > 40) rank = 'Legendary Traveler';
+        if(countries > 45) rank = 'World Master';
+        document.getElementById('travelRank').innerHTML = rank;
+      }
+
+      function updateDate() {
+        const d = new Date();
+        const options = { month: 'short', day: 'numeric', year: 'numeric' };
+        document.getElementById('liveDate').innerText = d.toLocaleDateString(undefined, options);
+      }
+
+      function updateTimeBasedBackground() {
+        const hour = new Date().getHours();
+        const body = document.body;
+        const oceanBg = document.querySelector('.ocean-bg');
+        if(hour < 6 || hour > 20) {
+          body.style.background = 'linear-gradient(145deg, #0a1a2a 0%, #1a2a3a 100%)';
+          oceanBg.style.opacity = '0.1';
+        } else if(hour < 8) {
+          body.style.background = 'linear-gradient(145deg, #ff9966 0%, #ff5e62 100%)';
+          oceanBg.style.opacity = '0.15';
+        } else if(hour < 10) {
+          body.style.background = 'linear-gradient(145deg, #4facfe 0%, #00f2fe 100%)';
+          oceanBg.style.opacity = '0.2';
+        } else if(hour < 16) {
+          body.style.background = 'linear-gradient(145deg, #0b1a2e 0%, #1b2f44 100%)';
+          oceanBg.style.opacity = '0.25';
+        } else if(hour < 18) {
+          body.style.background = 'linear-gradient(145deg, #fa709a 0%, #fee140 100%)';
+          oceanBg.style.opacity = '0.15';
+        } else {
+          body.style.background = 'linear-gradient(145deg, #8e2de2 0%, #4a00e0 100%)';
+          oceanBg.style.opacity = '0.1';
+        }
+      }
+      setInterval(updateTimeBasedBackground, 60000);
+
+      window.openFullscreen = function(src) {
+        const viewer = document.createElement('div');
+        viewer.className = 'fullscreen-viewer';
+        viewer.onclick = () => viewer.remove();
+        viewer.innerHTML = `<img src="${src}" class="fullscreen-image" alt="Fullscreen view">`;
+        document.body.appendChild(viewer);
+      };
+
+      window.openEntryModal = function(entry) {
+        playClickSound();
+        const modal = document.createElement('div');
+        modal.className = 'gallery-modal';
+        let imageHtml = '';
+        if(entry.image) {
+          imageHtml = `
+            <div class="modal-image-container" onclick="openFullscreen('${entry.image}')">
+              <img src="${entry.image}" alt="${entry.title}" class="modal-image">
+            </div>
+          `;
+        }
+        modal.innerHTML = `
+          <div class="modal-content">
+            <span class="close-btn" onclick="this.parentElement.parentElement.remove()">&times;</span>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 250px;">
+                ${imageHtml || `<div style="background: #1a3a45; height: 250px; border-radius: 20px; display: flex; align-items: center; justify-content: center;"><i class="fas ${entry.icon}" style="font-size: 4rem; color: #7fffd4;"></i></div>`}
+              </div>
+              <div style="flex: 1;">
+                <h2>${escapeHTML(entry.title)}</h2>
+                <p><i class="fas fa-map-pin"></i> ${escapeHTML(entry.location)}, ${escapeHTML(entry.country)}</p>
+                <p><i class="fas fa-calendar"></i> ${new Date(entry.date).toLocaleDateString()}</p>
+                <p><i class="fas fa-cloud-sun"></i> ${entry.weather}</p>
+                <p style="margin: 20px 0;">${escapeHTML(entry.story)}</p>
+                <div style="display: flex; gap: 10px;">
+                  <button class="action-btn" onclick="likeEntry(${entry.id})"><i class="far fa-heart"></i> ${entry.likes}</button>
+                  <button class="action-btn" onclick="shareEntry('${entry.title}')"><i class="fas fa-share"></i> Share</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      };
+
+      window.shareEntry = function(title) {
+        showNotification(`✨ Sharing: ${title}`);
+      };
+
+      window.setView = function(view) {
+        currentView = view;
+        document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        renderEntries();
+      };
+
+      function showNotification(message) {
+        const notif = document.createElement('div');
+        notif.style.cssText = `
+          position: fixed; bottom: 20px; right: 20px; background: rgba(0,40,50,0.95);
+          color: white; padding: 15px 25px; border-radius: 50px; border: 2px solid #7fffd4;
+          z-index: 2000; animation: slideIn 0.5s; box-shadow: 0 0 20px cyan; font-weight: 600;
+        `;
+        notif.innerHTML = message;
+        document.body.appendChild(notif);
+        setTimeout(() => {
+          notif.style.animation = 'fadeOut 0.5s';
+          setTimeout(() => notif.remove(), 500);
+        }, 2000);
+      }
+
+      function debounce(func, wait) {
+        let timeout;
+        return function(...args) {
+          clearTimeout(timeout);
+          timeout = setTimeout(() => func.apply(this, args), wait);
+        };
+      }
+
+      // expose globals for inline handlers
+      window.editEntry = editEntry;
+      window.deleteEntry = deleteEntry;
+      window.confirmDelete = confirmDelete;
+      window.likeEntry = likeEntry;
+      window.likeAllEntries = likeAllEntries;
+      window.shareWanderlog = shareWanderlog;
+      window.exportStory = exportStory;
+      window.resetToSamples = resetToSamples;
+      window.clearAllData = clearAllData;
+      window.openEditor = openEditor;
+      window.surpriseMe = surpriseMe;
+      window.uploadPhoto = uploadPhoto;
+      window.previewImage = previewImage;
+      window.insertEmoji = insertEmoji;
+      window.saveNewEntry = saveNewEntry;
+      window.openPhotoGallery = openPhotoGallery;
+      window.deletePhoto = deletePhoto;
+      window.downloadPhoto = downloadPhoto;
+      window.openFullscreen = openFullscreen;
+      window.showCountryInfo = showCountryInfo;
+      window.setView = setView;
+      window.playClickSound = playClickSound;
+    })();
+  </script>
+</body>
+</html>
